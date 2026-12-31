@@ -2,13 +2,43 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<script>
+(() => {
+  if (location.origin !== 'https://chameleonjp-lab.github.io') return;
+  window.stop();
+  const target = new URL('https://chameleonjp.com/chameleon-type-pages/');
+  const query = new URLSearchParams(location.search);
+  const lang = query.get('lang');
+  if (['ja','en','es','pt-BR','zh-Hans','fr','de','ko','ru','it','zh-Hant','id','tr','vi','th'].includes(lang))
+    target.searchParams.set('lang', lang);
+  for (const key of ['mode','difficulty','course','tab','metric']) {
+    const value = query.get(key);
+    if (value && /^[a-zA-Z0-9_-]{1,64}$/.test(value)) target.searchParams.set(key, value);
+  }
+  const result = query.get('result');
+  if (/^[1-9][0-9]{0,2}$/.test(result) && Number(result) <= 144)
+    target.searchParams.set('result', result);
+  let moved = false;
+  function move() {
+    if (moved) return;
+    moved = true;
+    location.replace(target.href);
+  }
+  // Only the existing sender can flush previously queued starts.
+  setTimeout(move, 1500);
+  import('/chameleonjp_lab/migration-retry.mjs')
+    .then(module => module.retryPending())
+    .then(result => result.pending ? setTimeout(move, 700) : move(), move);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://chameleonjp.com/chameleon-type-pages/"></noscript>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>カメレオン診断</title>
-<link rel="canonical" href="https://chameleonjp-lab.github.io/chameleon-type-pages/">
+<link rel="canonical" href="https://chameleonjp.com/chameleon-type-pages/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="カメレオン診断">
 <meta property="og:description" content="生年月日とMBTIから、あなたのカメレオンタイプを診断します。">
-<meta property="og:url" content="https://chameleonjp-lab.github.io/chameleon-type-pages/">
+<meta property="og:url" content="https://chameleonjp.com/chameleon-type-pages/">
 <meta name="description" content="生年月日とMBTIから、あなたのカメレオンタイプを診断します。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,7 +285,7 @@
     <aside class="lab-card" aria-label="カメレオンの実験場">
       <h2>カメレオンの実験場</h2>
       <p>診断とは別に、短いブラウザゲームで遊べます。</p>
-      <a class="btn btn-ghost btn-link" href="https://chameleonjp-lab.github.io/chameleonjp_lab/">ゲームで遊ぶ</a>
+      <a class="btn btn-ghost btn-link" href="https://chameleonjp.com/chameleonjp_lab/">ゲームで遊ぶ</a>
     </aside>
   </section>
 
@@ -333,7 +363,7 @@
 (function(){
   "use strict";
 
-  var SITE_URL = "https://chameleonjp-lab.github.io/chameleon-type-pages/";
+  var SITE_URL = "https://chameleonjp.com/chameleon-type-pages/";
   var RESULTS_PATH = "./final/results.json";
   var IMAGE_MANIFEST_PATH = "./assets/chameleons/manifest.json";
   var TYPES = ["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"];
